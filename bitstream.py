@@ -1,22 +1,20 @@
 import math
 
-def calculate_distance(vector, codeword, metric):
+def calculate_distance(vector, codeword):
     total = 0
     for i in range(len(vector)):
         difference = vector[i] - codeword[i]
-        if metric == 'manhattan':
-            total = total + abs(difference)
-        else:
-            total = total + difference * difference
+        total = total + difference * difference
+
     return total
 
 
-def find_nearest_index(vector, codebook, metric):
+def find_nearest_index(vector, codebook):
     best_index = 0
-    best_distance = calculate_distance(vector, codebook[0], metric)
+    best_distance = calculate_distance(vector, codebook[0])
 
     for index in range(1, len(codebook)):
-        distance = calculate_distance(vector, codebook[index], metric)
+        distance = calculate_distance(vector, codebook[index])
         if distance < best_distance:
             best_distance = distance
             best_index = index
@@ -24,10 +22,10 @@ def find_nearest_index(vector, codebook, metric):
     return best_index
 
 
-def find_all_indices(vectors, codebook, metric):
+def find_all_indices(vectors, codebook):
     indices = []
     for vector in vectors:
-        index = find_nearest_index(vector, codebook, metric)
+        index = find_nearest_index(vector, codebook)
         indices.append(index)
     return indices
 
@@ -69,7 +67,7 @@ def bits_to_bytes(bit_string):
 
 
 def clean_value(value):
-    number = int(value + 0.5)   # round to the nearest whole number
+    number = int(value + 0.5)
     if number < 0:
         number = 0
     if number > 255:
@@ -125,7 +123,7 @@ def calculate_index_count(orig_h, orig_w, block_h, block_w):
     return blocks_down * blocks_across
 
 
-def calculate_padding_count(index_count, bits_per_index): # print number of padding
+def calculate_padding_count(index_count, bits_per_index):
     total_bits = index_count * bits_per_index
     padded_count = (8 - (total_bits % 8)) % 8
     return padded_count
@@ -165,59 +163,59 @@ def bytes_to_indices(byte_data, bits_per_index, index_count):
 
 
 
-if __name__ == '__main__':
-    codebook = [
-        [2, 3, 4, 5],
-        [8, 9, 7, 7],
-        [4, 10, 11, 11],
-        [16, 15, 19, 18],
-    ]
+# if __name__ == '__main__':
+#     codebook = [
+#         [2, 3, 4, 5],
+#         [8, 9, 7, 7],
+#         [4, 10, 11, 11],
+#         [16, 15, 19, 18],
+#     ]
 
-    vectors = [
-        [1, 2, 3, 4],
-        [7, 9, 6, 6],
-        [4, 11, 12, 12],
-        [4, 9, 10, 10],
-        [15, 14, 20, 18],
-        [9, 9, 8, 8],
-        [4, 3, 4, 5],
-        [17, 16, 18, 18],
-        [1, 4, 5, 6],
-    ]
+#     vectors = [
+#         [1, 2, 3, 4],
+#         [7, 9, 6, 6],
+#         [4, 11, 12, 12],
+#         [4, 9, 10, 10],
+#         [15, 14, 20, 18],
+#         [9, 9, 8, 8],
+#         [4, 3, 4, 5],
+#         [17, 16, 18, 18],
+#         [1, 4, 5, 6],
+#     ]
 
-    # Encoder side
-    indices = find_all_indices(vectors, codebook, 'manhattan')
-    print('indices:', indices)
+#     # Encoder side
+#     indices = find_all_indices(vectors, codebook, 'manhattan')
+#     print('indices:', indices)
 
-    bits_per_index = calculate_bits_per_index(len(codebook))
-    print('bits per index:', bits_per_index)
+#     bits_per_index = calculate_bits_per_index(len(codebook))
+#     print('bits per index:', bits_per_index)
 
-    bit_string = indices_to_bits(indices, bits_per_index)
-    print('bit string:', bit_string)
-    print('total bits:', len(bit_string))
+#     bit_string = indices_to_bits(indices, bits_per_index)
+#     print('bit string:', bit_string)
+#     print('total bits:', len(bit_string))
 
-    byte_data, padding_count = bits_to_bytes(bit_string)
-    print('padding bits:', padding_count)
-    print('bytes as numbers:', list(byte_data))
-    print('number of bytes:', len(byte_data))
+#     byte_data, padding_count = bits_to_bytes(bit_string)
+#     print('padding bits:', padding_count)
+#     print('bytes as numbers:', list(byte_data))
+#     print('number of bytes:', len(byte_data))
 
-    save_codebook(codebook, 2, 2, 'codebook.txt')
-    save_bin_file('compressed.bin', byte_data, 6, 6)
+#     save_codebook(codebook, 2, 2, 'codebook.txt')
+#     save_bin_file('compressed.bin', byte_data, 6, 6)
 
-    # Decoder side: everything is rebuilt from the two files
-    loaded_codebook, block_h, block_w = load_codebook('codebook.txt')
-    orig_h, orig_w, loaded_bytes = load_bin_file('compressed.bin')
+#     # Decoder side: everything is rebuilt from the two files
+#     loaded_codebook, block_h, block_w = load_codebook('codebook.txt')
+#     orig_h, orig_w, loaded_bytes = load_bin_file('compressed.bin')
 
-    print('loaded codebook:', loaded_codebook)
-    print('block shape:', block_h, 'x', block_w)
-    print('same codebook:', loaded_codebook == codebook)
+#     print('loaded codebook:', loaded_codebook)
+#     print('block shape:', block_h, 'x', block_w)
+#     print('same codebook:', loaded_codebook == codebook)
 
-    bits_per_index = calculate_bits_per_index(len(loaded_codebook))
-    index_count = calculate_index_count(orig_h, orig_w, block_h, block_w)
-    print('image size:', orig_h, 'x', orig_w)
-    print('calculated index count:', index_count)
-    print('calculated padding bits:', calculate_padding_count(index_count, bits_per_index))
+#     bits_per_index = calculate_bits_per_index(len(loaded_codebook))
+#     index_count = calculate_index_count(orig_h, orig_w, block_h, block_w)
+#     print('image size:', orig_h, 'x', orig_w)
+#     print('calculated index count:', index_count)
+#     print('calculated padding bits:', calculate_padding_count(index_count, bits_per_index))
 
-    loaded_indices = bytes_to_indices(loaded_bytes, bits_per_index, index_count)
-    print('loaded indices:', loaded_indices)
-    print('same indices:', loaded_indices == indices)
+#     loaded_indices = bytes_to_indices(loaded_bytes, bits_per_index, index_count)
+#     print('loaded indices:', loaded_indices)
+#     print('same indices:', loaded_indices == indices)

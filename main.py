@@ -50,8 +50,14 @@ def compress():
     block_h = int(input("Block height: "))
     block_w = int(input("Block width: "))
     k = int(input("Codebook size K (power of 2: 2, 4, 8, ...): "))
-    codebook_path = input("Codebook file to save (e.g. codebook.txt): ")
-    stream_path = input("Binary file to save (e.g. compressed.bin): ")
+    codebook_path = input("Codebook file to save (default: codebook.txt): ")
+    stream_path = input("Binary file to save (default: compressed.bin): ")
+
+    if codebook_path == "":
+        codebook_path = "codebook.txt"
+
+    if stream_path == "":
+        stream_path = "compressed.bin"
 
     if k < 1 or (k & (k - 1)) != 0:
         print("K must be a power of 2.")
@@ -59,14 +65,14 @@ def compress():
 
     # Member 1: pad the image, cut it into blocks, build the codebook
     padded_image, vectors, metadata = lbg.preprocess_image_pipeline(image_path, block_h, block_w)
-    codebook = lbg.train_lbg_codebook(vectors, k, metric='manhattan')
+    codebook = lbg.train_lbg_codebook(vectors, k)
 
     # the codebook file keeps whole numbers, so round it before encoding
     # (this way the encoder and the decoder use exactly the same codebook)
     codebook = [[bitstream.clean_value(value) for value in codeword] for codeword in codebook]
 
     # Member 2: label every block with its nearest codeword and save the files
-    indices = bitstream.find_all_indices(vectors.tolist(), codebook, 'manhattan')
+    indices = bitstream.find_all_indices(vectors.tolist(), codebook)
     bits_per_index = bitstream.calculate_bits_per_index(k)
     bit_string = bitstream.indices_to_bits(indices, bits_per_index)
     byte_data, padding_count = bitstream.bits_to_bytes(bit_string)
@@ -93,10 +99,18 @@ def compress():
 
 
 def decompress():
-    codebook_path = input("Codebook file: ")
-    stream_path = input("Binary file: ")
-    output_path = input("Output image path (e.g. reconstructed.png): ")
+    codebook_path = input("Codebook file (default: codebook.txt): ")
+    stream_path = input("Binary file (default: compressed.bin): ")
+    output_path = input("Output image path (default: reconstructed.png): ")
     original_path = input("Original image to calculate MSE (press Enter to skip): ")
+
+    if codebook_path == "":
+        codebook_path = "codebook.txt"
+    if stream_path == "":
+        stream_path = "compressed.bin"
+    if output_path == "":
+        output_path = "reconstructed.png"
+    
 
     # Member 2: read the two files
     codebook, block_h, block_w = bitstream.load_codebook(codebook_path)
