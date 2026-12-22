@@ -63,7 +63,7 @@ def compress():
         print("K must be a power of 2.")
         return
 
-    # Member 1: pad the image, cut it into blocks, build the codebook
+    #pad the image, cut it into blocks, build the codebook
     padded_image, vectors, metadata = lbg.preprocess_image_pipeline(image_path, block_h, block_w)
     codebook = lbg.train_lbg_codebook(vectors, k)
 
@@ -71,7 +71,7 @@ def compress():
     # (this way the encoder and the decoder use exactly the same codebook)
     codebook = [[bitstream.clean_value(value) for value in codeword] for codeword in codebook]
 
-    # Member 2: label every block with its nearest codeword and save the files
+    #label every block with its nearest codeword and save the files
     indices = bitstream.find_all_indices(vectors.tolist(), codebook)
     bits_per_index = bitstream.calculate_bits_per_index(k)
     bit_string = bitstream.indices_to_bits(indices, bits_per_index)
@@ -112,7 +112,7 @@ def decompress():
         output_path = "reconstructed.png"
     
 
-    # Member 2: read the two files
+    #read the two files
     codebook, block_h, block_w = bitstream.load_codebook(codebook_path)
     orig_h, orig_w, byte_data = bitstream.load_bin_file(stream_path)
 

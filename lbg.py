@@ -2,13 +2,13 @@ import numpy as np
 from PIL import Image
 
 
-# 1. Image loading
+# Image loading
 def load_image(path):
     image = Image.open(path).convert("L")
     return np.array(image, dtype=np.uint8)
 
 
-# 2. Padding
+#Padding
 def pad_image(image, block_h, block_w):
     height, width = image.shape
 
@@ -33,7 +33,7 @@ def unpad_image(image, orig_h, orig_w):
     return image[:orig_h, :orig_w]
 
 
-# 3. Convert image into vectors
+#Convert image into vectors
 def image_to_vectors(image, block_h, block_w):
     height, width = image.shape
 
@@ -47,7 +47,7 @@ def image_to_vectors(image, block_h, block_w):
     return np.array(vectors, dtype=np.float64)
 
 
-# 4. Convert vectors back into an image
+#Convert vectors back into an image
 def vectors_to_image(vectors, pad_h, pad_w, block_h, block_w):
     image = np.zeros((pad_h, pad_w), dtype=np.uint8)
 
@@ -62,7 +62,7 @@ def vectors_to_image(vectors, pad_h, pad_w, block_h, block_w):
     return image
 
 
-# 5. Split one centroid into two
+#Split one centroid into two
 def split_vector(vector, delta=1.0):
     low = vector - delta
     high = vector + delta
@@ -70,7 +70,7 @@ def split_vector(vector, delta=1.0):
     return low, high
 
 
-# 6. Split the entire codebook
+#Split the entire codebook
 def split_codebook(codebook, delta=1.0):
     new_codebook = []
 
@@ -82,7 +82,7 @@ def split_codebook(codebook, delta=1.0):
     return np.array(new_codebook)
 
 
-# 7. Find nearest centroid
+#Find nearest centroid
 def find_nearest_centroids(vectors, codebook):
     assignments = []
 
@@ -98,12 +98,16 @@ def find_nearest_centroids(vectors, codebook):
     return np.array(assignments)
 
 
-# 8. Update centroids
+#Update centroids
 def update_centroids(vectors, assignments, k, old_codebook):
     new_codebook = []
 
     for i in range(k):
-        cluster = vectors[assignments == i]
+        cluster = []
+
+        for j in range(len(vectors)):
+            if assignments[j] == i:
+                cluster.append(vectors[j])
 
         if len(cluster) > 0:
             centroid = np.mean(cluster, axis=0)
@@ -115,68 +119,22 @@ def update_centroids(vectors, assignments, k, old_codebook):
     return np.array(new_codebook)
 
 
-# 9. LBG training
-def train_lbg_codebook(
-    vectors,
-    k,
-    max_iters=100,
-    split_iters=1,
-    tolerance=1e-4,
-    delta=1.0,
-    round_decimals=None
-):
-    # Start with one centroid
+def train_lbg_codebook(vectors, k):
+
+    # Initialize the codebook with one centroid
     codebook = np.mean(vectors, axis=0).reshape(1, -1)
 
-    if round_decimals is not None:
-        codebook = np.round(codebook, round_decimals)
-
-    # Split until we reach k centroids
+    # Split centroids until we reach k
     while len(codebook) < k:
-
-        codebook = split_codebook(codebook, delta)
-
-        for _ in range(split_iters):
-            assignments = find_nearest_centroids(vectors, codebook)
-
-            codebook = update_centroids(
-                vectors, assignments, len(codebook), codebook
-            )
-
-            if round_decimals is not None:
-                codebook = np.round(codebook, round_decimals)
-
-    # Improve the final codebook
-    previous_assignments = None
-
-    for _ in range(max_iters):
+        codebook = split_codebook(codebook)
 
         assignments = find_nearest_centroids(vectors, codebook)
 
-        # Stop if assignments haven't changed
-        if np.array_equal(assignments, previous_assignments):
-            break
-
-        previous_assignments = assignments.copy()
-
-        new_codebook = update_centroids(
-            vectors, assignments, k, codebook
-        )
-
-        if round_decimals is not None:
-            new_codebook = np.round(new_codebook, round_decimals)
-
-        difference = np.max(np.abs(new_codebook - codebook))
-
-        codebook = new_codebook
-
-        if difference <= tolerance:
-            break
+        codebook = update_centroids(vectors, assignments, len(codebook), codebook)
 
     return codebook
 
-
-# 10. Complete preprocessing pipeline
+# Complete preprocessing pipeline
 def preprocess_image_pipeline(path, block_h, block_w):
     image = load_image(path)
 

@@ -67,12 +67,11 @@ def bits_to_bytes(bit_string):
 
 
 def clean_value(value):
-    number = int(value + 0.5)
-    if number < 0:
-        number = 0
-    if number > 255:
-        number = 255
-    return number
+    if value < 0:
+        value = 0
+    if value > 255:
+        value = 255
+    return value
 
 
 def save_codebook(codebook, block_h, block_w, file_name):
@@ -103,7 +102,7 @@ def load_codebook(file_name):
     for i in range(1, k + 1):
         codeword = []
         for text in lines[i].split():
-            codeword.append(int(text))
+            codeword.append(float(text))
         codebook.append(codeword)
 
     return codebook, block_h, block_w
@@ -160,62 +159,3 @@ def bytes_to_indices(byte_data, bits_per_index, index_count):
         indices.append(int(chunk, 2))
 
     return indices
-
-
-
-# if __name__ == '__main__':
-#     codebook = [
-#         [2, 3, 4, 5],
-#         [8, 9, 7, 7],
-#         [4, 10, 11, 11],
-#         [16, 15, 19, 18],
-#     ]
-
-#     vectors = [
-#         [1, 2, 3, 4],
-#         [7, 9, 6, 6],
-#         [4, 11, 12, 12],
-#         [4, 9, 10, 10],
-#         [15, 14, 20, 18],
-#         [9, 9, 8, 8],
-#         [4, 3, 4, 5],
-#         [17, 16, 18, 18],
-#         [1, 4, 5, 6],
-#     ]
-
-#     # Encoder side
-#     indices = find_all_indices(vectors, codebook, 'manhattan')
-#     print('indices:', indices)
-
-#     bits_per_index = calculate_bits_per_index(len(codebook))
-#     print('bits per index:', bits_per_index)
-
-#     bit_string = indices_to_bits(indices, bits_per_index)
-#     print('bit string:', bit_string)
-#     print('total bits:', len(bit_string))
-
-#     byte_data, padding_count = bits_to_bytes(bit_string)
-#     print('padding bits:', padding_count)
-#     print('bytes as numbers:', list(byte_data))
-#     print('number of bytes:', len(byte_data))
-
-#     save_codebook(codebook, 2, 2, 'codebook.txt')
-#     save_bin_file('compressed.bin', byte_data, 6, 6)
-
-#     # Decoder side: everything is rebuilt from the two files
-#     loaded_codebook, block_h, block_w = load_codebook('codebook.txt')
-#     orig_h, orig_w, loaded_bytes = load_bin_file('compressed.bin')
-
-#     print('loaded codebook:', loaded_codebook)
-#     print('block shape:', block_h, 'x', block_w)
-#     print('same codebook:', loaded_codebook == codebook)
-
-#     bits_per_index = calculate_bits_per_index(len(loaded_codebook))
-#     index_count = calculate_index_count(orig_h, orig_w, block_h, block_w)
-#     print('image size:', orig_h, 'x', orig_w)
-#     print('calculated index count:', index_count)
-#     print('calculated padding bits:', calculate_padding_count(index_count, bits_per_index))
-
-#     loaded_indices = bytes_to_indices(loaded_bytes, bits_per_index, index_count)
-#     print('loaded indices:', loaded_indices)
-#     print('same indices:', loaded_indices == indices)
