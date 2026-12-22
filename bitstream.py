@@ -117,8 +117,9 @@ def bytes_to_number(data):
 
 
 def calculate_index_count(orig_h, orig_w, block_h, block_w):
-    blocks_down = (orig_h + block_h - 1) // block_h
-    blocks_across = (orig_w + block_w - 1) // block_w
+    blocks_down = math.ceil(orig_h / block_h)
+    blocks_across = math.ceil(orig_w / block_w)
+
     return blocks_down * blocks_across
 
 

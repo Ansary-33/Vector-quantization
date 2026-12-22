@@ -69,7 +69,17 @@ def compress():
 
     # the codebook file keeps whole numbers, so round it before encoding
     # (this way the encoder and the decoder use exactly the same codebook)
-    codebook = [[bitstream.clean_value(value) for value in codeword] for codeword in codebook]
+    new_codebook = []
+
+    for codeword in codebook:
+        new_codeword = []
+
+        for value in codeword:
+            new_codeword.append(bitstream.clean_value(value))
+
+        new_codebook.append(new_codeword)
+
+    codebook = new_codebook
 
     #label every block with its nearest codeword and save the files
     indices = bitstream.find_all_indices(vectors.tolist(), codebook)
