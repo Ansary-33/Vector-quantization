@@ -1,4 +1,3 @@
-import os
 import math
 import numpy as np
 from PIL import Image
@@ -95,7 +94,8 @@ def compress():
     # sizes
     n_blocks = len(indices)
     ratio = calculate_compression_ratio(orig_h, orig_w, block_h, block_w, k, n_blocks)
-    file_bytes = os.path.getsize(codebook_path) + os.path.getsize(stream_path)
+    
+    compressed_size = (k * block_h * block_w * 8) + (n_blocks * bits_per_index)
 
     print("\n--- Compression Statistics ---")
     print("Image size:", orig_h, "x", orig_w)
@@ -104,7 +104,6 @@ def compress():
     print("Compressed size (codebook + labels):",
           k * block_h * block_w * 8 + n_blocks * bits_per_index, "bits")
     print("Compression ratio:", round(ratio, 2), ": 1")
-    print("Actual files on disk (codebook + bin):", file_bytes * 8, "bits")
     print("Compression done.")
 
 
