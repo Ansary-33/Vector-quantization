@@ -1,33 +1,33 @@
 import math
 
-def calculate_distance(vector, codeword):
-    total = 0
-    for i in range(len(vector)):
-        difference = vector[i] - codeword[i]
-        total = total + difference * difference
+# def calculate_distance(vector, codeword):
+#     total = 0
+#     for i in range(len(vector)):
+#         difference = vector[i] - codeword[i]
+#         total = total + difference * difference
 
-    return total
-
-
-def find_nearest_index(vector, codebook):
-    best_index = 0
-    best_distance = calculate_distance(vector, codebook[0])
-
-    for index in range(1, len(codebook)):
-        distance = calculate_distance(vector, codebook[index])
-        if distance < best_distance:
-            best_distance = distance
-            best_index = index
-
-    return best_index
+#     return total
 
 
-def find_all_indices(vectors, codebook):
-    indices = []
-    for vector in vectors:
-        index = find_nearest_index(vector, codebook)
-        indices.append(index)
-    return indices
+# def find_nearest_index(vector, codebook):
+#     best_index = 0
+#     best_distance = calculate_distance(vector, codebook[0])
+
+#     for index in range(1, len(codebook)):
+#         distance = calculate_distance(vector, codebook[index])
+#         if distance < best_distance:
+#             best_distance = distance
+#             best_index = index
+
+#     return best_index
+
+
+# def find_all_indices(vectors, codebook):
+#     indices = []
+#     for vector in vectors:
+#         index = find_nearest_index(vector, codebook)
+#         indices.append(index)
+#     return indices
 
 
 def calculate_bits_per_index(k):
@@ -123,10 +123,10 @@ def calculate_index_count(orig_h, orig_w, block_h, block_w):
     return blocks_down * blocks_across
 
 
-def calculate_padding_count(index_count, bits_per_index):
-    total_bits = index_count * bits_per_index
-    padded_count = (8 - (total_bits % 8)) % 8
-    return padded_count
+# def calculate_padding_count(index_count, bits_per_index):
+#     total_bits = index_count * bits_per_index
+#     padded_count = (8 - (total_bits % 8)) % 8
+#     return padded_count
 
 
 def save_bin_file(file_name, byte_data, orig_h, orig_w):

@@ -10,20 +10,16 @@ def reconstruct_image(indices, codebook, orig_h, orig_w, block_h, block_w):
     # the image was padded so it contains whole blocks only
     blocks_down = math.ceil(orig_h / block_h)
     blocks_across = math.ceil(orig_w / block_w)
+    pad_h = blocks_down * block_h
+    pad_w = blocks_across * block_w
 
-    padded_image = np.zeros((blocks_down * block_h, blocks_across * block_w))
-
+    # look up the codeword for each block
+    vectors = []
     for block_number in range(len(indices)):
-        codeword = codebook[indices[block_number]]
+        vectors.append(codebook[indices[block_number]])
 
-        # where this block starts in the image (blocks are in row-major order)
-        top = (block_number // blocks_across) * block_h
-        left = (block_number % blocks_across) * block_w
-
-        # copy the codeword values into the block
-        for i in range(block_h):
-            for j in range(block_w):
-                padded_image[top + i][left + j] = codeword[i * block_w + j]
+    # assemble the codewords into the padded image
+    padded_image = lbg.vectors_to_image(np.array(vectors), pad_h, pad_w, block_h, block_w)
 
     # remove the padding
     return padded_image[:orig_h, :orig_w]
@@ -81,7 +77,7 @@ def compress():
     codebook = new_codebook
 
     #label every block with its nearest codeword and save the files
-    indices = bitstream.find_all_indices(vectors.tolist(), codebook)
+    indices = lbg.find_nearest_centroids(vectors, np.array(codebook)).tolist()
     bits_per_index = bitstream.calculate_bits_per_index(k)
     bit_string = bitstream.indices_to_bits(indices, bits_per_index)
     byte_data, padding_count = bitstream.bits_to_bytes(bit_string)
@@ -95,7 +91,7 @@ def compress():
     n_blocks = len(indices)
     ratio = calculate_compression_ratio(orig_h, orig_w, block_h, block_w, k, n_blocks)
     
-    compressed_size = (k * block_h * block_w * 8) + (n_blocks * bits_per_index)
+    # compressed_size = (k * block_h * block_w * 8) + (n_blocks * bits_per_index)
 
     print("\n--- Compression Statistics ---")
     print("Image size:", orig_h, "x", orig_w)

@@ -20,10 +20,10 @@ def pad_image(image, block_h, block_w):
     metadata = {
         "orig_h": height,
         "orig_w": width,
-        "pad_h": image.shape[0],
-        "pad_w": image.shape[1],
-        "block_h": block_h,
-        "block_w": block_w
+        # "pad_h": image.shape[0],
+        # "pad_w": image.shape[1],
+        # "block_h": block_h,
+        # "block_w": block_w
     }
 
     return image, metadata
